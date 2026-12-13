@@ -1,0 +1,12 @@
+metric,value
+active_electrical_graph_nodes,5294
+active_electrical_graph_edges,5293
+resolved_support_site_records_input,2392
+remaining_unresolved_marked_non_support,2
+contracted_graph_nodes,2395
+contracted_graph_edges,2392
+pruned_non_support_leaves,2826
+suppressed_degree2_non_support_nodes,73
+retained_nonphysical_topological_junctions,0
+contracted_edge_records,2392
+direct_support_to_support_overhead_spans,2383

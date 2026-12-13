@@ -1,0 +1,10 @@
+metric,value
+accepted_span_count,2383
+non_source_excluded_edges_for_review,6
+accepted_transformer_edge_spans_for_review,3
+shortest_review_sample_count,10
+longest_review_sample_count,10
+complex_path_review_sample_count,10
+feeder_long_tail_review_count,30
+unique_accepted_spans_with_targeted_review_flag,53
+accepted_spans_without_targeted_review_flag,2330

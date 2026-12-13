@@ -1,0 +1,32 @@
+{
+  "exp": "gine4_merged",
+  "seed": 0,
+  "model": "gine",
+  "num_layers": 4,
+  "use_deenergized_flag": true,
+  "use_edges": true,
+  "graph": "reduced",
+  "nodes": 2790,
+  "params": 47302,
+  "max_epochs": 1000,
+  "epochs_run": 1000,
+  "best_epoch": 903,
+  "best_val_loss": 0.010234852321445942,
+  "val_mae_ens_kwh": 35.76435089111328,
+  "val_rmse_ens_kwh": 49.63187789916992,
+  "val_bias_ens_kwh": -3.359330654144287,
+  "val_mae_pv_kwh": 1.4809473752975464,
+  "minutes": 18.609291422367097,
+  "device": "cuda",
+  "run": "gine4_merged_s0_v3",
+  "recipe": {
+    "learning_rate": 0.001,
+    "lr_schedule": "cosine",
+    "warmup_epochs": 10,
+    "lr_min": 1e-05,
+    "grad_clip_norm": 1.0,
+    "ema_decay": 0.995,
+    "early_stopping_patience": 100,
+    "max_epochs": 1000
+  }
+}

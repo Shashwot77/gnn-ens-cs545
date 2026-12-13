@@ -1,0 +1,12 @@
+source_id,source_type,bus,phases,kva,kw_dispatch_base,kwh_rated,kv,idx,feeder
+battery1,storage,m2001-ess1,3,250,0,500,0.48,1600,S2
+battery2,storage,m2001-ess2,3,250,0,500,0.48,1601,S2
+diesel620,generator,m1209-dies1,3,775,0,,0.48,254,S1
+microturb-1,generator,m2001-mt1,3,250,50,,0.48,1602,S2
+microturb-2,generator,m2001-mt2,3,250,0,,0.48,1603,S2
+microturb-3,generator,m2001-mt3,3,250,0,,0.48,1604,S2
+steamgen1,generator,m1026chp-3,3,4000,1000,,12.47,4363,S3
+microturb-4,generator,m1069-mt1,3,250,100,,0.48,2250,S2
+lngengine100,generator,m1142-lng1,3,125,0,,0.48,516,S1
+diesel590,generator,m1089-dies1,3,737,0,,0.48,1137,S1
+lngengine1800,generator,m1089-lng1,3,2250,0,,0.48,969,S1

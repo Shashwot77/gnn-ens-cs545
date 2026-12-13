@@ -1,0 +1,4 @@
+Split,Scenarios,PV-targeted,Distinct poles,Median load cut off (kW),Cutting off PV homes (\%)
+Train,735,74,1983,1509,89
+Validation,157,16,826,1917,89
+Test,158,16,360,1072,88

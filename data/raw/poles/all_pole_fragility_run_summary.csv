@@ -1,0 +1,2 @@
+physical_pole_count,raw_curve_rows,successful_fits,unsuccessful_fits,mc_samples_per_pole,wind_direction_deg,wind_min_mph,wind_max_mph,wind_step_mph,elapsed_seconds,elapsed_minutes,mean_V50_mph_successful,median_V50_mph_successful,selected_scenario_speeds_mph,representative_pole_count,plot_count
+2392,119600,2392,0,20000,90,5,250,5,509.9706149,8.499510248,199.1685827,206.2839319,90;110;130;150;170,6,11

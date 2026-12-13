@@ -1,0 +1,10 @@
+# Tested with Python 3.13 on CPU. Newer versions should also work.
+torch==2.15.0
+torch_geometric==2.8.1
+numpy
+pandas
+scipy
+networkx
+matplotlib
+pyyaml
+jupyter

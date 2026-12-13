@@ -1,0 +1,32 @@
+{
+  "exp": "deepsets_merged",
+  "seed": 0,
+  "model": "deepsets",
+  "num_layers": 4,
+  "use_deenergized_flag": true,
+  "use_edges": false,
+  "graph": "reduced",
+  "nodes": 2790,
+  "params": 23426,
+  "max_epochs": 500,
+  "epochs_run": 284,
+  "best_epoch": 184,
+  "best_val_loss": 0.2874085307121277,
+  "val_mae_ens_kwh": 565.6229248046875,
+  "val_rmse_ens_kwh": 820.1204223632812,
+  "val_bias_ens_kwh": -30.412616729736328,
+  "val_mae_pv_kwh": 14.744422912597656,
+  "minutes": 9.838767218589783,
+  "device": "cpu",
+  "run": "deepsets_merged_s0_v2",
+  "recipe": {
+    "learning_rate": 0.001,
+    "lr_schedule": "cosine",
+    "warmup_epochs": 10,
+    "lr_min": 1e-05,
+    "grad_clip_norm": 1.0,
+    "ema_decay": 0.995,
+    "early_stopping_patience": 100,
+    "max_epochs": 500
+  }
+}

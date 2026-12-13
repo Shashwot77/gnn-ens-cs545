@@ -1,0 +1,11 @@
+cap_id,bus,phases,kvar,kv,idx,feeder
+capbank3a,r42246,1,400,7.2,3964,S3
+capbank4,r18242,3,900,12.47,1511,S2
+capbank3b,r42246,1,400,7.2,3964,S3
+capbank2a,r42247,1,300,7.2,314,S1
+capbank3c,r42246,1,400,7.2,3964,S3
+capbank1a,r20185,1,300,7.2,15,S1
+capbank2b,r42247,1,300,7.2,314,S1
+capbank1b,r20185,1,300,7.2,15,S1
+capbank2c,r42247,1,300,7.2,314,S1
+capbank1c,r20185,1,300,7.2,15,S1

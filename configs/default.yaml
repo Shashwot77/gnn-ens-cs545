@@ -1,0 +1,155 @@
+project:
+  name: GNN-ENS
+  seed: 42
+
+# Entire network
+network:
+  feeders: [S1, S2, S3]
+  exclude_subtransmission: true
+  close_normally_open_ties: false
+
+study:
+  start_times_utc:
+    - "2021-12-30T19:00:00Z"
+    - "2021-12-30T20:00:00Z"
+    - "2021-12-30T21:00:00Z"
+    - "2021-12-30T22:00:00Z"
+    - "2021-12-30T23:00:00Z"
+    - "2021-12-31T00:00:00Z"
+    - "2021-12-31T01:00:00Z"
+  interval_minutes: 15
+  horizon_intervals: 16
+  freeze_failures_within_window: true
+  repair_within_window: false
+
+outages:
+  method: synthetic_stratified           # stratified random sampling with exact allocation
+  pilot_contexts: 100
+  target_contexts_per_start_hour: 150    # all splits together
+  balance_start_hours: true
+  deduplicate_failed_sets: true          # a failed set appears at most once in the whole dataset
+  independent_draws_per_hour: true
+  k_bins: [[1, 3], [4, 6], [7, 9], [10, 12]]
+  k_bin_weights: [0.25, 0.25, 0.25, 0.25]
+  feeder_weights: {S1: 0.30, S2: 0.40, S3: 0.30}
+  pv_targeted_share: 0.10                # exact count per hour and split
+  balanced_pole_coverage: true           # shuffled pole queues per feeder (LHS-like coverage)
+  heldout_fraction: 0.15                 # per feeder, stratified by PV exposure
+
+profiles:                                # load and PV data (data/raw/pv_load, notes in handover_notes.docx)
+  load_source: PSCo_EIA930_2021          # one shape m(t) = PSCo demand / annual peak; P = kW_base x m(t)
+  load_file: load_window_storm_2021.npz  # P_kw [40, 1275] from 19:00 UTC 30 Dec, 15-min steps
+  demand_level: 1.0
+  irradiance_year: 2024                  # Ambient Weather stations, relabeled as 2021
+  pv_model: min(kVA, Pmpp*GHI/1000*0.86) # already applied; files hold available kW per PV site
+  pv_train_file: pv_realizations_historical.npz   # real 4-h blocks, split by measurement day
+  pv_risk_file: pv_realizations_diffusion.npz     # read by 04_make_labels.py; not used in the report
+  pv_realizations_per_context: 5         # daytime start hours; night hours use the one zero block
+  use_reference_day_for_training: false
+  deduplicate_identical_realizations: true
+
+operating_policy:
+  policy: rooftop_pv_backup
+  served_power_rule: min_load_pv         # served = min(load demand, available rooftop PV)
+  pv_sharing_between_customers: false
+  storage: false                         # surplus PV is curtailed
+  backup_excluded: [pvfarm1, generators, batteries]
+  diagnostic_no_backup: true             # also compute ENS_noPV
+
+labels:
+  target: ens_kwh
+  diagnostics: [ens_nopv_kwh]
+  training_target_transform: log1p       # scaled target; report errors in kWh
+  method: graph_connectivity             # cut-off customers from the tree tracer, no power flow
+
+features:
+  include_time_of_day_in_gnn: false
+  include_source_reachability: true
+  include_edge_direction: true
+
+dataset:                                 # PyG samples, built on the fly from one compact store
+  store_file: dataset_store.npz          # in paths.processed_dir
+  include_open_ties: false               # ties stay open in every scenario, so no messages pass through them
+  device_types: [overhead_line, underground_line, service_line, switch, transformer, regulator, device_link, unknown_line]
+  kw_scale: max_bus_base_kw              # demand and PV divided by the same fixed scale (no data leakage)
+  use_deenergized_flag: true
+  use_edges: true                        # false = DeepSets (no message passing)
+  targets: [ens_kwh, pv_served_kwh]      # first is the main target; second is the auxiliary training output
+  target_transform: log1p
+
+model:
+  name: gine
+  hidden_dim: 64
+  num_layers: 3                          # default only; both reduced runs below use 4 layers
+  residual_connections: true
+  train_eps: true
+  pooling: sum
+  output_activation: softplus            # head predicts kWh: softplus(z) * output_scale_kwh, then log1p
+
+training:
+  device: auto                           # cuda if available, else cpu
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  max_epochs: 300
+  early_stopping_patience: 25
+  save_val_history: true                 # validation ENS predictions at every epoch (training map figure)
+  loss: mse                              # on log1p targets
+  target_weights: [1.0, 0.5]             # ENS, PV served
+  pool_scale: 0.01                       # fixed factor on the pooled sum (keeps it moderate; no information lost)
+  output_scale_kwh: [1000.0, 100.0]      # typical size of ENS and PV served; the head works in these units
+  pv_blocks_per_scenario_per_epoch: 1    # each epoch draws one of a scenario's 5 PV blocks
+  seeds: [0]
+  runs_dir: results/runs
+
+reduced:                                 # reduced-graph experiment (scripts r1-r3): customer chains merged
+  store_file: data/processed_reduced/reduced_store.npz
+  runs_dir: results/reduced/runs
+  eval_dir: results/reduced/eval
+  figures_dir: results/reduced/figures
+  merge: [sx, x, l]                      # merge each load's SX bus, its X bus and the L bus above (L only if it
+                                         # serves no other customer; otherwise SX + X are merged and L stays)
+  hide_flag_on_merged: true              # customer nodes get no de-energized flag; in both runs
+  risk_run: gine4_merged_s0_v3           # main GINE run, used for the scatter panel of the test figure
+  plot_runs: [gine4_merged_s0_v3, deepsets_merged_s0_v2]   # runs shown in the figures and the table
+  training:                              # overrides `training:` for the reduced runs only (r2_train_reduced.py)
+    max_epochs: 1000
+    lr_schedule: cosine                  # linear warm-up, then cosine decay from learning_rate to lr_min
+    warmup_epochs: 10
+    lr_min: 1.0e-5
+    grad_clip_norm: 1.0                  # caps each update
+    ema_decay: 0.995                     # validate and save a moving average of the weights
+    early_stopping_patience: 100
+  experiments:                           # same reduced graph and same node features; only message passing differs
+    gine4_merged:    {model: gine,     num_layers: 4, use_deenergized_flag: true, use_edges: true}
+    deepsets_merged: {model: deepsets, num_layers: 4, use_deenergized_flag: true, use_edges: false}
+
+split:
+  train_fraction: 0.70                   # scenarios per start hour (exact allocation)
+  validation_fraction: 0.15
+  test_fraction: 0.15
+  heldout_poles_file: data/static/heldout_poles.csv
+  test_uses_only_heldout_poles: true
+  keep_context_realizations_together: true
+  prevent_identical_outage_patterns_crossing_splits: true
+
+evaluation:
+  eval_dir: results/eval
+  metrics: [loss, mae, rmse, bias, r2, median_rel_error, within_pct]
+  report_by_k_bin: true
+  rel_error_floor_kwh: 10                # relative error = |pred - true| / max(true, 10 kWh)
+  within_pct: [10, 20]                   # share of samples within +-10% and +-20% of the true ENS
+  risk_quantiles: [0.05, 0.5, 0.95]      # only used without --no-risk; not part of the report
+
+paths:
+  raw_dir: data/raw
+  static_dir: data/static
+  pv_load_dir: data/raw/pv_load
+  scenarios_dir: data/scenarios
+  labels_dir: data/labels
+  processed_dir: data/processed
+  demo_dir: data/demo
+  results_dir: results
+  checks_dir: results/checks
+  figures_dir: results/figures
+  tables_dir: results/tables
